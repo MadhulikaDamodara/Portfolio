@@ -1,5 +1,3 @@
-"use client";
-import { useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -14,24 +12,8 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
 export default function Home() {
-  // Cursor glow
-  useEffect(() => {
-    const glow = document.createElement("div");
-    glow.className = "cursor-glow";
-    document.body.appendChild(glow);
-    const move = (e: MouseEvent) => {
-      glow.style.left = e.clientX + "px";
-      glow.style.top = e.clientY + "px";
-    };
-    window.addEventListener("mousemove", move);
-    return () => {
-      window.removeEventListener("mousemove", move);
-      document.body.removeChild(glow);
-    };
-  }, []);
-
   return (
-    <main>
+    <main className="min-h-screen text-slate-100">
       <Navbar />
       <Hero />
       <About />

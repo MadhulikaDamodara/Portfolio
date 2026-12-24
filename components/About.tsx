@@ -1,97 +1,66 @@
 "use client";
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
 import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
-const milestones = [
-  { year: "2007", title: "Born in Guntur, AP", desc: "Started the journey in Andhra Pradesh, India.", icon: "🌱" },
-  { year: "2022", title: "SSC — First Division", desc: "Completed Class X at Bhashyam High School, Guntur with 561/600.", icon: "📚" },
-  { year: "2024", title: "Intermediate — A Grade", desc: "Completed MPC at Bhashyam Junior College, Guntur with 929/1000.", icon: "🎯" },
-  { year: "2024", title: "Joined CBIT", desc: "Started B.E. Information Technology at CBIT (A), Hyderabad. Now maintaining 9.71 CGPA — among top performers.", icon: "🏛️" },
-  { year: "2024", title: "Class Representative", desc: "Elected Class Representative since Semester 1, bridging students and faculty.", icon: "🤝" },
-  { year: "2025", title: "Research Published", desc: "Authored paper on Dynamic Task Scheduler accepted at ICCSCM 2026.", icon: "🔬" },
-  { year: "2025", title: "VMedha EB Member", desc: "Joined executive board of VMedha — Tech for Social Good, driving impactful student initiatives.", icon: "⚡" },
-  { year: "2026", title: "IEEE WIE Vice Chair", desc: "Elected Vice Chair of IEEE Women in Engineering, CBIT — leading tech inclusion initiatives.", icon: "🏆" },
-  { year: "2026", title: "Google AI/ML Intern", desc: "Currently undertaking AI/ML internship via Google for Developers, AICTE EduSkills.", icon: "🚀" },
+const strengths = [
+  "Full-stack product development",
+  "AI/ML and GenAI workflows",
+  "Research-backed problem solving",
+  "Leadership & mentoring",
 ];
 
-function TimelineCard({ item, index }: { item: typeof milestones[0]; index: number }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-  const isLeft = index % 2 === 0;
-
-  return (
-    <div ref={ref} className={`flex items-center gap-4 ${isLeft ? "flex-row" : "flex-row-reverse"} mb-8`}>
-      <motion.div
-        initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
-        animate={inView ? { opacity: 1, x: 0 } : {}}
-        transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
-        className={`flex-1 ${isLeft ? "text-right" : "text-left"}`}
-      >
-        <div className={`inline-block glass rounded-2xl p-4 shadow-sm border border-sky-100 max-w-xs ${isLeft ? "ml-auto" : "mr-auto"}`}>
-          <div className={`flex items-center gap-2 mb-1 ${isLeft ? "justify-end" : "justify-start"}`}>
-            <span className="text-2xl">{item.icon}</span>
-            <span className="text-xs font-bold text-sky-500 tracking-widest uppercase">{item.year}</span>
-          </div>
-          <h3 className="font-display font-bold text-slate-800 text-sm mb-1">{item.title}</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
-        </div>
-      </motion.div>
-
-      {/* Center dot */}
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={inView ? { scale: 1 } : {}}
-        transition={{ duration: 0.4, delay: 0.2 }}
-        className="flex-shrink-0 w-4 h-4 rounded-full bg-sky-500 border-4 border-white shadow-md z-10"
-      />
-
-      <div className="flex-1" />
-    </div>
-  );
-}
+const milestones = [
+  { id: "cbit-education", year: "2024", title: "B.E. IT at CBIT", detail: "CGPA 9.61 (through Semester IV) with a strong foundation in data structures, DBMS, algorithms, and intelligent systems." },
+  { id: "research-contribution", year: "2025", title: "Research contribution", detail: "Built and documented a Dynamic Task Scheduler project and contributed to a faculty-led traffic violation detection research effort." },
+  { id: "internships-2026", year: "2026", title: "AI and analytics internships", detail: "Completed Google for Developers / AICTE EduSkills and Navodita Infotech internships, and the 150-hour offline eVallabs AI Engineer internship." },
+];
 
 export default function About() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
 
   return (
-    <section id="about" className="py-24 px-6 bg-white relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-50/30 to-white pointer-events-none" />
-      <div className="max-w-5xl mx-auto relative" ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-16"
-        >
-          <p className="section-label mb-3">My Story</p>
-          <h2 className="font-display font-black text-5xl text-slate-900 mb-4">
-            The <span className="gradient-text-blue">Journey</span>
+    <section id="about" className="px-6 py-24 overflow-x-clip">
+      <div className="mx-auto max-w-6xl" ref={ref}>
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} className="mb-14 text-center">
+          <span className="section-label mb-3">About Me</span>
+          <h2 className="font-[Poppins] text-4xl font-black text-[var(--text)] md:text-5xl">
+            Building <span className="gradient-text-blue">practical impact</span>
           </h2>
-          <p className="text-slate-500 max-w-xl mx-auto leading-relaxed">
-            From Guntur to Hyderabad — a journey of curiosity, code, and community impact.
-          </p>
         </motion.div>
 
-        {/* Interests */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.2 }}
-          className="flex flex-wrap gap-3 justify-center mb-16"
-        >
-          {["AI / ML", "Full-Stack Engineering", "Data Analytics", "Research", "Leadership", "Problem Solving"].map((tag) => (
-            <span key={tag} className="px-4 py-2 bg-sky-50 border border-sky-200 text-sky-700 rounded-full text-sm font-semibold hover:bg-sky-500 hover:text-white hover:border-sky-500 transition-all duration-300 cursor-default">
-              {tag}
-            </span>
-          ))}
-        </motion.div>
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <motion.div initial={{ opacity: 0, x: -30 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.7 }} className="soft-panel rounded-[30px] p-7 md:p-8">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-400/20 bg-sky-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text)]">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Profile
+            </div>
+            <p className="text-lg leading-relaxed text-[var(--muted)] md:text-xl">
+              I am an <span className="text-[var(--primary-strong)]">Information Technology undergraduate</span> focused on full-stack development, AI/ML, and GenAI-driven product design. Through projects, research, and leadership roles, I build practical systems that combine technical depth with real-world utility and measurable impact.
+            </p>
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Center line */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 timeline-line transform -translate-x-1/2" />
-          {milestones.map((m, i) => <TimelineCard key={i} item={m} index={i} />)}
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {strengths.map((item) => (
+                <div key={item} className="flex items-center gap-3 rounded-2xl soft-panel p-3 text-sm text-[var(--muted)]">
+                  <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
+                  {item}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.7, delay: 0.1 }} className="space-y-4">
+            {milestones.map((item) => (
+              <div key={item.id} className="floating-card rounded-[24px] p-5">
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--primary-strong)]">{item.year}</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                </div>
+                <h3 className="font-[Poppins] text-lg font-bold text-[var(--text)]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.detail}</p>
+              </div>
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>

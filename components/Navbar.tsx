@@ -1,6 +1,33 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
+type Theme = "night" | "day";
+
+const THEME_STORAGE_KEY = "portfolio-theme";
+const THEME_CHANGE_EVENT = "portfolio-theme-change";
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+  };
+}
+
+function getThemeSnapshot(): Theme {
+  return window.localStorage.getItem(THEME_STORAGE_KEY) === "night" ? "night" : "day";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "day";
+}
+
+function storeTheme(theme: Theme) {
+  window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
 
 const links = [
   { label: "About", href: "#about" },
@@ -17,73 +44,122 @@ const links = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    const fn = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", fn);
+    return () => window.removeEventListener("scroll", fn);
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const isDay = theme === "day";
+    root.classList.toggle("theme-day", isDay);
+    root.classList.toggle("theme-night", !isDay);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const toggleTheme = () => storeTheme(theme === "night" ? "day" : "night");
 
   return (
     <>
       <motion.nav
+        aria-label="Main navigation"
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "nav-blur bg-white/80 border-b border-slate-200/60 shadow-sm" : "bg-transparent"
+          scrolled
+            ? "nav-blur border-b glass shadow-[0_12px_40px_rgba(2,6,23,0.45)]"
+            : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <motion.a
-            href="#home"
-            className="font-display font-800 text-xl text-slate-900 tracking-tight"
-            whileHover={{ scale: 1.02 }}
-          >
-            <span className="gradient-text-blue font-black">DLM</span>
-          </motion.a>
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <a href="#home" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/10 text-sm font-black text-[var(--primary-strong)]">
+              M
+            </div>
+            <div className="font-[Poppins] text-lg font-black tracking-tight text-[var(--text)]">
+              Madhulika
+            </div>
+          </a>
 
-          {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-2">
             {links.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
-                className="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-sky-500 rounded-lg hover:bg-sky-50 transition-all duration-200"
+                className="px-3 py-2 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)]"
               >
                 {l.label}
               </a>
             ))}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="brand-button brand-button-secondary ml-2 px-4 py-2.5 text-sm"
+            >
+              {theme === "night" ? "Day mode" : "Night mode"}
+            </button>
+
             <a
-              href="https://drive.google.com/uc?export=download&id=1WNnO1X054INUYoaycOGbkMMFDfc4484Q"
+              href="/resume.pdf"
               target="_blank"
-              className="ml-3 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-full hover:bg-sky-500 transition-all duration-300"
+              rel="noopener noreferrer"
+              className="brand-button brand-button-primary ml-2 px-4 py-2.5 text-sm"
             >
               Resume
             </a>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            className="lg:hidden flex flex-col gap-1.5 p-2"
-            onClick={() => setOpen(!open)}
-          >
-            <span className={`block w-5 h-0.5 bg-slate-800 transition-all ${open ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`block w-5 h-0.5 bg-slate-800 transition-all ${open ? "opacity-0" : ""}`} />
-            <span className={`block w-5 h-0.5 bg-slate-800 transition-all ${open ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
+          <div className="flex items-center gap-2 xl:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="brand-button brand-button-secondary px-3 py-2 text-[10px]"
+            >
+              {theme === "night" ? "Day" : "Night"}
+            </button>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="p-2"
+              onClick={() => setOpen((isOpen) => !isOpen)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+            >
+              <span className={`menu-bar block w-5 h-0.5 transition-all duration-300 ${open ? "translate-y-1.5 rotate-45" : ""}`} />
+              <span className={`menu-bar my-1.5 block w-5 h-0.5 transition-all duration-300 ${open ? "opacity-0" : ""}`} />
+              <span className={`menu-bar block w-5 h-0.5 transition-all duration-300 ${open ? "-translate-y-1.5 -rotate-45" : ""}`} />
+            </button>
+          </div>
         </div>
       </motion.nav>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-16 left-0 right-0 z-40 bg-white/95 nav-blur border-b border-slate-200 shadow-xl lg:hidden"
+            exit={{ opacity: 0, y: -12 }}
+            id="mobile-navigation"
+            role="region"
+            aria-label="Mobile navigation"
+            className="fixed top-20 left-0 right-0 z-40 nav-blur glass shadow-xl xl:hidden"
           >
             <div className="flex flex-col p-4 gap-1">
               {links.map((l) => (
@@ -91,15 +167,27 @@ export default function Navbar() {
                   key={l.label}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="px-4 py-3 text-sm font-medium text-slate-700 hover:text-sky-500 hover:bg-sky-50 rounded-lg transition-all"
+                  className="rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition-colors hover:bg-white/5 hover:text-[var(--text)]"
                 >
                   {l.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  toggleTheme();
+                  setOpen(false);
+                }}
+                className="brand-button brand-button-secondary mt-2 px-4 py-3 text-center text-sm"
+              >
+                {theme === "night" ? "Switch to Day mode" : "Switch to Night mode"}
+              </button>
               <a
-                href="https://drive.google.com/uc?export=download&id=1WNnO1X054INUYoaycOGbkMMFDfc4484Q"
+                href="/resume.pdf"
                 target="_blank"
-                className="mt-2 px-4 py-3 bg-slate-900 text-white text-sm font-semibold rounded-xl text-center"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className="brand-button brand-button-primary mt-2 px-4 py-3 text-center text-sm"
               >
                 Download Resume
               </a>

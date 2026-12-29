@@ -1,9 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { PERSON, pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Resume — D.L. Madhulika",
-  description: "ATS-friendly resume of Damodara Lakshmi Madhulika — Information Technology undergraduate at CBIT seeking Software Engineering, Full-Stack Development and Applied/Generative AI internships.",
+const description = "ATS-friendly resume of Damodara Lakshmi Madhulika — Information Technology undergraduate at CBIT seeking Software Engineering, Full-Stack Development and Applied/Generative AI internships.";
+
+// "Resume" renders as "Resume | D.L. Madhulika" through the root layout's title template.
+export const metadata: Metadata = {
+  title: "Resume",
+  description,
+  ...pageMetadata({ title: `Resume | ${PERSON.shortName}`, description, path: "/resume/", type: "profile" }),
 };
 
 // Content mirrors the approved resume PDF served at /resume.pdf; keep both in sync.
@@ -12,7 +18,7 @@ const GH = "https://github.com/MadhulikaDamodara/";
 const h2Style: React.CSSProperties = { fontSize: "1.1rem", marginTop: "1.25rem", marginBottom: "0.5rem", paddingBottom: "0.25rem", borderBottom: "1px solid var(--line-strong)" };
 const soft: React.CSSProperties = { color: "var(--soft)" };
 const listStyle: React.CSSProperties = { marginTop: "0.25rem", marginBottom: "0.5rem", paddingLeft: "1.25rem", listStyle: "disc" };
-const linkStyle: React.CSSProperties = { color: "var(--primary)" };
+const linkStyle: React.CSSProperties = { color: "var(--primary)", textDecoration: "underline", textUnderlineOffset: "2px" };
 
 function EntryTitle({ title, meta }: { title: React.ReactNode; meta?: string }) {
   return (
@@ -106,7 +112,7 @@ const projects: { title: string; status: string; stack: string; label?: string; 
 const certifications = [
   "Microsoft Azure Fundamentals (AZ-900)",
   "Applied Artificial Intelligence – IBM SkillsBuild",
-  "Generative AI – NPTEL",
+  "Programming with Generative AI – NPTEL",
   "Exploring Networking with Cisco Packet Tracer – Cisco Networking Academy (3 Nov 2026)",
   "AI-Driven Autonomous Systems Training (2 Weeks)",
   "Salesforce Agentblazer Innovator",
@@ -115,16 +121,16 @@ const certifications = [
 
 export default function ResumePage() {
   return (
-    <main className="resume-page px-6 py-16 bg-[var(--bg)] text-[var(--text)] min-h-screen">
+    <main id="main-content" className="resume-page px-6 py-16 bg-[var(--bg)] text-[var(--text)] min-h-screen">
       <div className="mx-auto max-w-4xl bg-transparent">
         <article>
           <header>
             <h1 style={{ fontSize: "1.9rem", fontWeight: 800, marginBottom: "0.25rem" }}>Damodara Lakshmi Madhulika</h1>
             <p style={{ marginTop: "0.25rem", marginBottom: "1rem" }}>
               Hyderabad, Telangana · lakshmimadhulikadamodara<wbr />@gmail.com ·{" "}
-              <a href="https://www.linkedin.com/in/damodara-lakshmi-madhulika-402532324/" target="_blank" rel="noopener noreferrer" style={linkStyle}>LinkedIn</a>
+              <a href="https://www.linkedin.com/in/damodara-lakshmi-madhulika-402532324/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" style={linkStyle}>LinkedIn</a>
               {" · "}
-              <a href="https://github.com/MadhulikaDamodara" target="_blank" rel="noopener noreferrer" style={linkStyle}>GitHub</a>
+              <a href="https://github.com/MadhulikaDamodara" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" style={linkStyle}>GitHub</a>
             </p>
             <a href="/resume.pdf" download style={{ display: "inline-block", marginTop: "0.5rem", marginBottom: "1.25rem", padding: "0.5rem 0.8rem", background: "#0ea5e9", color: "#031124", borderRadius: 8, fontWeight: 700 }}>Download PDF resume</a>
           </header>
@@ -175,7 +181,7 @@ export default function ResumePage() {
                 <EntryTitle title={project.title} meta={project.status} />
                 <div style={{ ...soft, fontSize: "0.9rem", fontStyle: "italic" }}>
                   {project.label && <>{project.label} · </>}Stack: {project.stack}
-                  {project.repo && <> · <a href={GH + project.repo} target="_blank" rel="noopener noreferrer" style={{ ...linkStyle, fontStyle: "normal" }}>GitHub: {project.repo}</a></>}
+                  {project.repo && <> · <a href={GH + project.repo} target="_blank" rel="noopener noreferrer" aria-label={`GitHub: ${project.repo} (opens in a new tab)`} style={{ ...linkStyle, fontStyle: "normal" }}>GitHub: {project.repo}</a></>}
                 </div>
                 <ul style={listStyle}>
                   {project.points.map((point, i) => <li key={i}>{point}</li>)}

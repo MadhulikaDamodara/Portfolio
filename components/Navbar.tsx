@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 
 type Theme = "night" | "day";
 
@@ -30,26 +30,28 @@ function storeTheme(theme: Theme) {
 }
 
 const links = [
-  { label: "About", href: "#about" },
-  { label: "Education", href: "#education" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Leadership", href: "#leadership" },
-  { label: "Research", href: "#research" },
-  { label: "Achievements", href: "#achievements" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Education", href: "/#education" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Leadership", href: "/#leadership" },
+  { label: "Research", href: "/#research" },
+  { label: "Achievements", href: "/#achievements" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", fn);
+    fn(); // correct state when the page loads already scrolled (reload, #anchor links)
+    window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
@@ -67,44 +69,55 @@ export default function Navbar() {
       setOpen(false);
       menuButtonRef.current?.focus();
     };
+    // Close on a click/tap outside the menu, or when the window widens to the desktop navigation (xl).
+    const onPointerDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (menuRef.current?.contains(t) || menuButtonRef.current?.contains(t)) return;
+      setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const onDesktop = () => { if (desktop.matches) setOpen(false); };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+      desktop.removeEventListener("change", onDesktop);
+    };
   }, [open]);
 
   const toggleTheme = () => storeTheme(theme === "night" ? "day" : "night");
 
   return (
     <>
-      <motion.nav
+      <nav
         aria-label="Main navigation"
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`nav-in fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
             ? "nav-blur border-b glass shadow-[0_12px_40px_rgba(2,6,23,0.45)]"
             : "bg-transparent"
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <a href="#home" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/10 text-sm font-black text-[var(--primary-strong)]">
+          <Link href="/#home" className="flex items-center gap-3">
+            <div aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/10 text-sm font-black text-[var(--primary-strong)]">
               M
             </div>
-            <div className="font-[Poppins] text-lg font-black tracking-tight text-[var(--text)]">
-              Madhulika
+            <div className="font-display text-lg font-black tracking-tight text-[var(--text)]">
+              Madhulika<span className="sr-only"> — home</span>
             </div>
-          </a>
+          </Link>
 
           <div className="hidden xl:flex items-center gap-2">
             {links.map((l) => (
-              <a
+              <Link
                 key={l.label}
                 href={l.href}
                 className="px-3 py-2 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)]"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
 
             <button
@@ -121,7 +134,7 @@ export default function Navbar() {
               rel="noopener noreferrer"
               className="brand-button brand-button-primary ml-2 px-4 py-2.5 text-sm"
             >
-              Resume
+              Resume<span className="sr-only"> (PDF, opens in a new tab)</span>
             </a>
           </div>
 
@@ -148,29 +161,26 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-      </motion.nav>
+      </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+      {open && (
+          <div
+            ref={menuRef}
             id="mobile-navigation"
             role="region"
             aria-label="Mobile navigation"
-            className="fixed top-20 left-0 right-0 z-40 nav-blur glass shadow-xl xl:hidden"
+            className="menu-in fixed top-20 left-0 right-0 z-40 nav-blur glass shadow-xl xl:hidden"
           >
             <div className="flex flex-col p-4 gap-1">
               {links.map((l) => (
-                <a
+                <Link
                   key={l.label}
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition-colors hover:bg-white/5 hover:text-[var(--text)]"
                 >
                   {l.label}
-                </a>
+                </Link>
               ))}
               <button
                 type="button"
@@ -189,12 +199,11 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className="brand-button brand-button-primary mt-2 px-4 py-3 text-center text-sm"
               >
-                Download Resume
+                Resume (PDF)<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

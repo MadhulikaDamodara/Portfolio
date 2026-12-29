@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
+
+# Private: master resume with contact details. Kept locally, never committed.
+/Madhulika_Resume_Master_2Page.pdf

@@ -60,10 +60,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Before first paint: apply the saved theme (same key, classes and day default as Navbar) and mark that
             JavaScript is running, which enables scroll-reveal hiding. If the app has not hydrated within 4s
-            (e.g. a script failed to load), the "js" class is removed again so all content stays visible. */}
+            (e.g. a script failed to load), the "js" class is removed again so all content stays visible.
+            Netlify injects an HTML comment ("This site is hosted on Netlify...") into <head> when serving pages.
+            React does not expect it and reports hydration error #418, so that one comment (and the whitespace
+            Netlify adds around it) is removed here. This runs before hydration, which waits for the server data
+            scripts at the end of <body>. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement,c=d.classList;c.add("js");setTimeout(function(){if(!d.dataset.hydrated)c.remove("js")},4000);try{var n=localStorage.getItem("portfolio-theme")==="night";c.toggle("theme-night",n);c.toggle("theme-day",!n)}catch(e){}})()`,
+            __html: `(function(){var d=document.documentElement,c=d.classList,h=document.head,i,x;c.add("js");setTimeout(function(){if(!d.dataset.hydrated)c.remove("js")},4000);for(i=h.childNodes.length-1;i>=0;i--){x=h.childNodes[i];if(x&&x.nodeType===8&&x.data.trim().indexOf("This site is hosted on Netlify.")===0){[x.previousSibling,x.nextSibling].forEach(function(s){if(s&&s.nodeType===3&&!s.data.trim())h.removeChild(s)});h.removeChild(x)}}try{var n=localStorage.getItem("portfolio-theme")==="night";c.toggle("theme-night",n);c.toggle("theme-day",!n)}catch(e){}})()`,
           }}
         />
         <script

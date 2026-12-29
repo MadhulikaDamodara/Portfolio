@@ -198,6 +198,38 @@ test("projects grid shows 7 cards and every filter yields results", async ({ pag
   await expect(cards).toHaveCount(SLUGS.length);
 });
 
+// Netlify injects this comment into <head> when serving pages (inserted after <meta charSet> in production).
+const NETLIFY_COMMENT = "\n<!-- This site is hosted on Netlify. Anyone can build and deploy a site\n     like this one for free: https://netlify.new/\n     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->";
+const UNRELATED_COMMENT = "<!-- unrelated comment -->";
+const injectIntoHead = (page: Page, comment: string) =>
+  page.route((url) => url.pathname.endsWith("/"), async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace('<meta charSet="utf-8"/>', `<meta charSet="utf-8"/>${comment}`);
+    await route.fulfill({ response, body });
+  });
+
+for (const path of ["/", ...SLUGS.map((s) => `/projects/${s}/`)]) {
+  test(`hydrates without errors on ${path} when the Netlify comment is injected`, async ({ page, baseURL }) => {
+    await blockEmail(page);
+    await injectIntoHead(page, NETLIFY_COMMENT);
+    const errors = watchErrors(page, baseURL!);
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the head script removes only the Netlify comment", async ({ page }) => {
+  // App scripts are blocked so React never re-renders <head>: what remains is the inline script's work alone.
+  await page.route(/\/_next\/static\/chunks\/.*\.js$/, (route) => route.abort());
+  await injectIntoHead(page, `${NETLIFY_COMMENT}${UNRELATED_COMMENT}`);
+  await page.goto("/");
+  const comments = await page.evaluate(() =>
+    [...document.head.childNodes].filter((n) => n.nodeType === Node.COMMENT_NODE).map((n) => (n as Comment).data.trim()));
+  expect(comments).toEqual(["unrelated comment"]);
+});
+
 for (const slug of SLUGS) {
   test(`case study /projects/${slug}/ renders with all images loaded`, async ({ page, baseURL }) => {
     const errors = watchErrors(page, baseURL!);
